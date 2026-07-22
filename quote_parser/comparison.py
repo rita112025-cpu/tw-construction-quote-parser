@@ -26,7 +26,7 @@ def _extract_perf(spec: str) -> dict:
     m = re.search(r'(\d+)\s*Pa', spec)
     if m:
         p['static_pa'] = int(m.group(1))
-    m = re.search(r'(\d+(?:\.\d+)?)\s*KW', spec, re.I)
+    m = re.search(r'能量\s*[:：]?\s*(\d+(?:\.\d+)?)\s*KW', spec, re.I)
     if m:
         p['capacity_kw'] = float(m.group(1))
     return p
@@ -133,6 +133,8 @@ def judge_pair(
         qc, cc = q.get('connection_type'), c.get('connection_type')
         if qc and cc and qc != cc:
             reasons.append('CONNECTION_TYPE_CONFLICT')
+        elif (qc is None) != (cc is None):
+            reasons.append('MISSING_CRITICAL_ATTRIBUTE')
 
     if 'pressure_rating' in must:
         qp, cp = q.get('pressure_rating'), c.get('pressure_rating')

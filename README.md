@@ -72,6 +72,7 @@ quote-regression    # 13 個回歸測試，exit 0 = 全通過，改規則後必�
 
 | 版本 | 主要變化 |
 |---|---|
+| 0.4.2 | Bug 修復：(1) `connection_type` 單邊缺值未加 `MISSING_CRITICAL_ATTRIBUTE` 防護，與 material/pressure_rating 不對稱，可能誤判為 `series_reference_only`（false merge 風險，高風險）；(2) threaded 關鍵字補「螺紋」同義詞；(3) AHU `capacity_kw` 正則未錨定「能量」欄位，會誤抓馬力乘數段落的數字（中風險，目前保守 fallback 尚未造成誤比價，但 reason code 失真）。新增 3 個回歸測試釘住上述案例，原有 13 個回歸測試維持全數通過。`pressure_rating` 全域規則（`category_scoped_rules.pressure_rating`）目前未被程式碼實際讀取、僅為文件宣告，列為後續工作，本次不處理。 |
 | 0.1.0 | 初版，基本四級判定 |
 | 0.2.0 | 業務語意狀態名稱，CLI 路徑修正 |
 | 0.3.0 | AHU 改性能數值抽取、系列軸支援 1/2"/DN50 等格式、unit_dim 改獨立函式、regression runner 全從 YAML 讀取 |

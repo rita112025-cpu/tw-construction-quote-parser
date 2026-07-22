@@ -43,7 +43,7 @@ def extract_attrs(name, spec):
 
     if re.search(r'法蘭|Flange', spec, re.I):
         a['connection_type'] = 'flanged'
-    elif re.search(r'牙口|內牙|管牙|螺牙|threaded', spec, re.I):
+    elif re.search(r'牙口|內牙|管牙|螺牙|螺紋|threaded', spec, re.I):
         a['connection_type'] = 'threaded'
 
     m = re.search(r'JIS\s*-?\s*(\d+)K', spec)

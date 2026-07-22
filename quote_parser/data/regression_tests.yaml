@@ -157,3 +157,39 @@ tests:
   expected_reason_codes:
   - SERIES_SIZE_DIFFERENCE
   note: 青銅牙口系列 20A vs 25A，尺寸級距
+- id: icv_threaded_synonym_vs_flanged_conflict
+  entity_id: icv_balancing_valve
+  q_spec: 20A(3/4") 青銅 螺紋接續
+  q_unit: 只
+  q_system: 平衡閥/閘閥/釋氣閥
+  c_spec: 25A(1") 青銅 法蘭接續
+  c_unit: 只
+  c_system: 平衡閥/閘閥/釋氣閥
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - CONNECTION_TYPE_CONFLICT
+  note: v0.4.2 回歸 - 螺紋為 threaded 同義詞，未加入前會漏判為 series_reference_only
+- id: icv_connection_type_missing_one_side
+  entity_id: icv_balancing_valve
+  q_spec: 20A(3/4") 青銅
+  q_unit: 只
+  q_system: 平衡閥/閘閥/釋氣閥
+  c_spec: 25A(1") 青銅 法蘭接續
+  c_unit: 只
+  c_system: 平衡閥/閘閥/釋氣閥
+  expected_status: excluded_uncertain
+  expected_reason_codes:
+  - MISSING_CRITICAL_ATTRIBUTE
+  note: v0.4.2 回歸 - connection_type 單邊缺值須排除不確定，不得比照 material/pressure_rating 前未加防護
+- id: ahu_capacity_only_conflict
+  entity_id: air_handling_unit
+  q_spec: AH-X-01 風量2800L/s 馬力2.49*1KW 靜壓200Pa 能量100KW
+  q_unit: 台
+  q_system: 空調箱設備工程
+  c_spec: AH-X-01 風量2800L/s 馬力2.49*1KW 靜壓200Pa 能量200KW
+  c_unit: 台
+  c_system: 空調箱設備工程
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - PERFORMANCE_REQUIREMENT_CONFLICT
+  note: v0.4.2 回歸 - 僅能量不同、馬力乘數相同，修正前 capacity_kw 會誤抓馬力乘數導致漏判

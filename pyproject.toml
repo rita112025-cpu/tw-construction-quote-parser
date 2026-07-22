@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tw-construction-quote-parser"
-version = "0.4.1"
+version = "0.4.2"
 description = "台灣機電工程報價單可比較性判定規則引擎"
 license = {text = "All Rights Reserved"}
 requires-python = ">=3.10"
