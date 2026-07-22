@@ -1,0 +1,348 @@
+# Phase 2 基線 — 由 10 個高風險品名的真實資料逐筆檢視產出
+# 不是預先設計的 schema，是從資料事實反推的結構
+# 資料來源：機電工程材料歷史價格資料庫（1160 筆，5 大系統）
+
+entities:
+
+  # ── 案例 1：材質/壓力/連接型式隨系統別與尺寸同時變化 ──
+  - entity_id: stainless_flexible_joint
+    canonical_name: 不銹鋼防震接頭
+    aliases:
+      - 防震軟管
+      - 防震接頭
+      - flexible joint
+      - SF-500
+      - JF-500
+    comparison_policy: grouped_variants
+    variants:
+      - variant_id: sf500_flange_sus304_10k_water
+        comparable_group: sf500_flange_sus304_10k_water
+        vendor_model: SF-500
+        vendor: 商佑
+        attributes:
+          material: SUS304
+          connection_type: flanged
+          pressure_rating: JIS10K
+        usage_context: [給水系統]
+        comparable_axis: [nominal_diameter]
+      - variant_id: sf500_flange_sus304_10k_drain
+        comparable_group: sf500_flange_sus304_10k_drain
+        vendor_model: SF-500
+        vendor: 商佑
+        attributes:
+          material: SUS304
+          connection_type: flanged
+          pressure_rating: JIS10K
+        usage_context: [污排水系統]
+        comparable_axis: [nominal_diameter]
+      - variant_id: sf500_flange_fcd40_10k_hvac
+        comparable_group: sf500_flange_fcd40_10k_hvac
+        vendor_model: SF-500
+        vendor: 商佑
+        attributes:
+          material: FCD40
+          connection_type: flanged
+          pressure_rating: JIS10K
+        usage_context: [空調]
+        comparable_axis: [nominal_diameter]
+      - variant_id: sf500h_flange_fcd40_20k_fire
+        comparable_group: sf500h_flange_fcd40_20k_fire
+        vendor_model: SF-500H
+        vendor: 商佑
+        attributes:
+          material: FCD40
+          connection_type: flanged
+          pressure_rating: JIS20K
+        usage_context: [消防]
+        comparable_axis: [nominal_diameter]
+      - variant_id: sf500t_threaded_sus304
+        comparable_group: sf500t_threaded_sus304
+        vendor_model: SF-500T
+        vendor: 商佑
+        attributes:
+          material: SUS304
+          connection_type: threaded
+          pressure_rating: null   # 未標，見 review_needed
+        comparable_axis: [nominal_diameter]
+      - variant_id: jf500t_threaded_sus304_20kgcm2
+        comparable_group: jf500t_threaded_sus304_20kgcm2
+        vendor_model: JF-500T
+        vendor: 通力
+        attributes:
+          material: SUS304
+          connection_type: threaded
+          pressure_rating: 20Kg/cm2   # 見 review_needed：與 JIS10K 是否同基準
+        comparable_axis: [nominal_diameter]
+      - variant_id: jf500_flange_2rod_fcd40_10k
+        comparable_group: jf500_flange_2rod_fcd40_10k
+        vendor_model: JF-500(2拉桿)
+        vendor: 通力
+        attributes:
+          material: FCD40
+          connection_type: flanged
+          pressure_rating: JIS10K
+        comparable_axis: [nominal_diameter]
+      - variant_id: jf500_flange_2rod_sus304_10k
+        comparable_group: jf500_flange_2rod_sus304_10k
+        vendor_model: JF-500(2拉桿)
+        vendor: 通力
+        attributes:
+          material: SUS304
+          connection_type: flanged
+          pressure_rating: JIS10K
+        comparable_axis: [nominal_diameter]
+      - variant_id: jf500h_flange_3rod_fcd40_20k
+        comparable_group: jf500h_flange_3rod_fcd40_20k
+        vendor_model: JF-500H(3拉桿雙層)
+        vendor: 通力
+        attributes:
+          material: FCD40
+          connection_type: flanged
+          pressure_rating: JIS20K
+        comparable_axis: [nominal_diameter]
+    must_match: [material, connection_type, pressure_rating, unit]
+    note: >
+      同一品名下，同一廠商同一型號前綴（SF-500/JF-500）仍可能因
+      系統別、材質、壓力等級不同而分屬不同 variant；不同廠商的
+      型號（SF-500 vs JF-500）不得因外觀相似而視為同一 variant。
+
+  # ── 案例 2：資料本身不完整，須進 review 而非猜測 ──
+  - entity_id: pull_handle_foot_valve
+    canonical_name: 拉柄式底閥
+    aliases:
+      - 底閥
+      - foot valve
+      - 拉柄底閥
+    comparison_policy: manual_review_by_default
+    variants:
+      - variant_id: sus_flange_16k_4in_hydrant
+        comparable_group: sus_flange_16k_4in
+        attributes:
+          material: SUS
+          connection_type: flanged
+          pressure_rating: 16K
+          nominal_diameter: 4in
+        usage_context: [消防栓設備工程]
+      - variant_id: sus_flange_unrated_4in_foam
+        comparable_group: __unresolved__
+        attributes:
+          material: SUS
+          connection_type: flanged
+          pressure_rating: null   # 未標，見 review_needed
+          nominal_diameter: 4in
+        usage_context: [泡沫設備工程]
+      - variant_id: sus_flange_unrated_6in_rescue
+        comparable_group: __unresolved__
+        attributes:
+          material: SUS
+          connection_type: flanged
+          pressure_rating: null
+          nominal_diameter: 6in
+        usage_context: [消防搶救之必要設備]
+    must_match: [material, connection_type, pressure_rating, unit]
+    note: 樣本數僅 3 筆，2 筆缺壓力等級，不足以建立可信 variant 分組。
+
+  # ── 案例 3：訂製設備，逐案唯一，不建立跨案比較群組 ──
+  - entity_id: air_handling_unit
+    canonical_name: 空調箱
+    aliases:
+      - AHU
+      - air handling unit
+      - 空氣調節箱
+    comparison_policy: exact_spec_or_same_project_only
+    variants: []   # 訂製設備不預先分組；比較時以「同案號+同性能規格」即時判定
+    must_match: [project_unit_tag, airflow, static_pressure, capacity, unit]
+    note: >
+      每筆規格（風量/馬力/靜壓/能量）均為專案訂製值，且不同廠商
+      對同一設備編號使用不同單位系統（L/s vs CMH/LPS）。
+      僅同一案、同一設備編號、同一性能規格可比較不同廠商報價；
+      不得跨案將「空調箱」視為同一計價基礎。
+
+  # ── 案例 4：可比較性最乾淨的案例，同時是單位維度衝突的鐵律範例 ──
+  - entity_id: pipe_insulation
+    canonical_name: 保溫管
+    aliases:
+      - 空調保溫管
+      - pipe insulation
+    comparison_policy: series_by_method_and_unit
+    variants:
+      - variant_id: onsite_wrap_field_double_layer_m
+        comparable_group: onsite_wrap_field_double_layer_m
+        attributes:
+          install_method: 雙層包覆
+          unit: M
+        comparable_axis: [nominal_diameter, thickness_mm]
+      - variant_id: onsite_wrap_field_single_layer_m
+        comparable_group: onsite_wrap_field_single_layer_m
+        attributes:
+          install_method: 現場包覆
+          unit: M
+        comparable_axis: [nominal_diameter, thickness_mm]
+      - variant_id: sheet_material_sqm
+        comparable_group: __excluded_from_comparison__
+        attributes:
+          unit: 平方公尺
+        comparable_axis: []
+    must_match: [install_method, unit]
+    note: >
+      單位不同（M vs 平方公尺）直接否決可比較性，此規則寫入
+      comparison_rules.yaml 作為全域硬規則。材質欄位資料缺漏，
+      目前僅能依施工法與單位分系列。
+
+  # ── 案例 5：尺寸跨過門檻時材質與連接型式一起改變 ──
+  - entity_id: icv_balancing_valve
+    canonical_name: ICV多功能平衡閥
+    aliases:
+      - 平衡閥
+      - ICV
+      - balancing valve
+    comparison_policy: size_threshold_variants
+    variants:
+      - variant_id: icv_threaded_bronze
+        comparable_group: icv_threaded_bronze
+        size_range: {min_nominal_diameter: 20A, max_nominal_diameter: 50A}
+        attributes: {material: bronze, connection_type: threaded}
+        comparable_axis: [nominal_diameter]
+      - variant_id: icv_flanged_ductile_iron
+        comparable_group: icv_flanged_ductile_iron
+        size_range: {min_nominal_diameter: 65A, max_nominal_diameter: 150A}
+        attributes: {material: ductile_iron, connection_type: flanged, pressure_rating: PN16}
+        comparable_axis: [nominal_diameter]
+    must_match: [material, connection_type, unit]
+    note: 20A–50A 與 65A–150A 為兩個互斥的可比較系列，門檻即材質與接續方式同時轉換點。
+
+  # ── 案例 6：廠商差異是分析維度，不是分組條件；規範等級才是 ──
+  - entity_id: fire_damper_fusible
+    canonical_name: 熔斷式防火閘門
+    aliases:
+      - 防火閘門
+      - fire damper
+    comparison_policy: compare_with_certification_context
+    variants:
+      - variant_id: fd_3h_taf_leaf
+        comparable_group: fd_3h_taf_leaf
+        attributes:
+          fire_rating: 3h
+          certification: TAF
+          damper_type: 葉片型
+        comparable_axis: [size_cm]
+      - variant_id: fd_4h_bs476_prefco
+        comparable_group: __unresolved__   # 見 review_needed：4h 是規範差異或筆誤
+        attributes:
+          fire_rating: 4h
+          certification: BS476
+          damper_type: 葉片型
+        comparable_axis: [size_cm]
+    must_match: [fire_rating, certification, damper_type, unit]
+    note: >
+      廠商（禾康/陽鼎/巧風）不列入 must_match；同尺寸不同廠商價差
+      達 2 倍是規範等級差異的結果，比較時應附帶規範等級一併呈現，
+      而非視為單純比價競爭。
+
+  # ── 案例 7：使用情境不參與實體匹配的第一個證據 ──
+  - entity_id: sgp_pipe
+    canonical_name: SGP管
+    aliases:
+      - 鍍鋅管
+      - 碳鋼管
+    comparison_policy: series_by_standard_and_size
+    variants:
+      - variant_id: cns6445_standard
+        comparable_group: cns6445_standard
+        attributes:
+          standard: CNS6445
+        comparable_axis: [nominal_diameter]
+    usage_context_examples: [泡沫設備工程, 消防搶救之必要設備]
+    must_match: [standard, unit]
+    note: >
+      同規格同單價（CNS6445 4" = 917）出現在兩個不同系統子類，
+      證明 usage_context 是「用在哪個工程項目」的標籤，不是物料
+      差異，不應參與實體匹配判斷。
+
+  # ── 案例 8：與 SGP 管相同結論，第二個證據 ──
+  - entity_id: emt_conduit
+    canonical_name: EMT管
+    aliases:
+      - EMT
+      - 電管
+      - 金屬導線管
+    comparison_policy: series_by_model_or_size
+    variants:
+      - variant_id: emt_by_model
+        comparable_group: emt_by_model
+        attributes: {}
+        comparable_axis: [model_code]   # E-19/E31/E39/E51/E63
+    usage_context_examples:
+      - 消防栓設備工程
+      - 火災警報設備工程
+      - 緊急廣播設備工程
+      - 標示避難設備工程
+      - 泡沫設備工程
+      - 消防搶救之必要設備
+      - 排煙設備工程
+    must_match: [model_code, unit]
+    note: >
+      E-19 在 5 個不同系統子類均為單價 50，同 SGP 管結論：
+      usage_context 為使用情境標籤，不參與實體匹配。
+
+  # ── 案例 9：型號可能是位置編號而非產品差異 ──
+  - entity_id: led_downlight
+    canonical_name: LED崁燈
+    aliases:
+      - 崁燈
+      - downlight
+    comparison_policy: exact_performance_match
+    variants:
+      - variant_id: led_15w_5700k_fcr_e_esm
+        comparable_group: led_15w_5700k_fcr_e_esm
+        attributes:
+          wattage: 15W
+          color_temp: 5700K
+          spec_code: FCR/E/15W/13857/U/150/ESM
+        schedule_tag: [L2, L9]   # 非 model，是安裝位置編號，見 review_needed
+      - variant_id: led_6w_6500k_wh_td227
+        comparable_group: led_6w_6500k_wh_td227
+        attributes:
+          wattage: 6W
+          color_temp: 6500K
+          spec_code: WH-TD227/7W
+        schedule_tag: [L14]
+      - variant_id: led_15w_5700k_dn151b
+        comparable_group: led_15w_5700k_dn151b
+        attributes:
+          wattage: 15W
+          color_temp: 5700K
+          spec_code: DN151B_LED15_840_PSU_TW
+        schedule_tag: [L2, L9]
+    must_match: [wattage, color_temp, spec_code, unit]
+    note: L2/L9 疑為圖面位置編號而非產品型號，不得作為區分不同 variant 的依據。
+
+  # ── 案例 10：使用系統決定驗收標準，是硬性分界，不是標籤 ──
+  - entity_id: ion_electrode_grounding
+    canonical_name: 離子免再充填式接地電極
+    aliases:
+      - 接地電極
+      - 離子電極棒
+    comparison_policy: grouped_by_acceptance_requirement
+    variants:
+      - variant_id: power_r10_300cm
+        comparable_group: power_r10_300cm
+        attributes: {acceptance_resistance: "R<=10", usage_system: 電力接地系統}
+        comparable_axis: [length_cm]
+      - variant_id: process_r1_1200cm
+        comparable_group: process_r1_1200cm
+        attributes: {acceptance_resistance: "R<=1", usage_system: 製程設備接地系統}
+        comparable_axis: [length_cm]
+      - variant_id: esd_r1_1200cm
+        comparable_group: esd_r1_1200cm
+        attributes: {acceptance_resistance: "R<=1", usage_system: ESD靜電放電接地系統}
+        comparable_axis: [length_cm]
+      - variant_id: telecom_r1_1200cm
+        comparable_group: telecom_r1_1200cm
+        attributes: {acceptance_resistance: "R<=1", usage_system: 電信MIS設備系統接地}
+        comparable_axis: [length_cm]
+    must_match: [acceptance_resistance, usage_system, unit]
+    note: >
+      與 SGP/EMT 相反：此品類的 usage_system 直接決定驗收電阻值，
+      是硬性分界條件，不可比照 usage_context 忽略。
+      證明 system_type 的處理方式必須逐品類判斷，不能全域硬規則。

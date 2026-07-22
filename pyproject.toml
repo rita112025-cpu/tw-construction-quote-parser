@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tw-construction-quote-parser"
+version = "0.4.1"
+description = "台灣機電工程報價單可比較性判定規則引擎"
+license = {text = "All Rights Reserved"}
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6.0", "rapidfuzz>=3.0"]
+
+[project.scripts]
+quote-regression = "quote_parser.cli:regression_entrypoint"
+
+[tool.setuptools]
+packages = ["quote_parser"]
+
+[tool.setuptools.package-data]
+quote_parser = ["data/*.yaml"]

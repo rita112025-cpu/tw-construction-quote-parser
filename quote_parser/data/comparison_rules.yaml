@@ -1,0 +1,109 @@
+global_rules:
+- rule_id: unit_dimension_conflict
+  description: 計價單位維度不同時不得直接比較
+  action: reject
+  confidence: high
+  evidence: '保溫管「25mm t × 1.5m × 8m」單位為平方公尺，其餘筆為 M， 即使同品名同廠商，維度不同即不可比較單價。
+
+    '
+  examples:
+  - meter_vs_square_meter
+  - piece_vs_set
+- rule_id: missing_critical_attribute
+  description: 關鍵屬性缺漏時不得自行推定，一律排除為 excluded_uncertain
+  action: exclude_uncertain
+  confidence: high
+  evidence: '拉柄式底閥 3 筆中 2 筆未標壓力等級；不銹鋼防震接頭 SF-500T 系列亦未標壓力等級，均無法從資料本身推定。
+
+    '
+- rule_id: explicit_material_conflict
+  description: 明確材質等級不同時不得視為同一可比較品項
+  action: reject
+  confidence: high
+  evidence: '不銹鋼防震接頭同型號前綴下同時存在 SUS304 與 FCD40， 前者為不鏽鋼、後者為球墨鑄鐵，材質等級不同。
+
+    '
+  examples:
+  - SUS304_vs_SUS316
+  - stainless_steel_vs_ductile_iron
+- rule_id: pressure_rating_conflict
+  description: 壓力等級不同時不得視為同一可比較品項
+  action: reject
+  confidence: high
+  evidence: '不銹鋼防震接頭同時存在 JIS10K 與 JIS20K（消防用途）， 拉柄式底閥存在 16K 與未標壓力等級的差異。
+
+    '
+- rule_id: connection_type_conflict
+  description: 連接型式（法蘭/螺牙）不同時不得視為同一可比較品項
+  action: reject
+  confidence: high
+  evidence: 'ICV多功能平衡閥在 50A→65A 尺寸門檻，連接型式從 threaded 變為 flanged，同時材質也從 bronze 變為 ductile_iron，
+    兩者總是同時變化，構成硬性分界。
+
+    '
+category_scoped_rules:
+  system_type:
+    default_action: exclude_uncertain
+    override_by_entity: true
+    rationale: 'SGP管與EMT管證明同規格同單價可出現在多個系統子類， 此時 system_type 僅為使用情境標籤（usage_context），
+      不參與實體匹配；但不銹鋼防震接頭與離子接地電極證明 system_type 有時直接決定材質/壓力/驗收標準等硬性屬性， 此時必須 override 為
+      must_match。
+
+      '
+    entity_overrides:
+      stainless_flexible_joint: must_match
+      pull_handle_foot_valve: ignore
+      air_handling_unit: ignore
+      pipe_insulation: ignore
+      icv_balancing_valve: ignore
+      fire_damper_fusible: ignore
+      sgp_pipe: ignore
+      emt_conduit: ignore
+      led_downlight: ignore
+      ion_electrode_grounding: must_match
+    note: 每個 entity 都必須顯式宣告 ignore 或 must_match。新增 entity 若未在 entity_overrides 中宣告，schema
+      validation 將失敗。default_action 僅作為文件說明，不用於判定。
+  vendor:
+    default_action: compare_with_context
+    override_by_entity: true
+    rationale: '熔斷式防火閘門三家廠商（禾康/陽鼎/巧風）同尺寸價差達 2 倍， 但差異來源是規範等級（3h vs 4h、認證標準不同），非單純 比價競爭；廠商本身不應作為
+      must_match 條件，而應作為 比較結果的分析維度呈現給使用者參考。
+
+      '
+  pressure_rating:
+    default_action: must_match
+    override_by_entity: false
+    rationale: 壓力等級差異涉及安全規格，預設一律硬性比對，無例外。
+pending_equivalence_rules:
+- description: JIS10K 與 10Kg/cm2 是否為同一壓力基準的不同標示法
+  status: unresolved
+  see: review_needed.csv
+  affects:
+  - stainless_flexible_joint
+output_schema_example:
+  comparison_status: excluded_conflict
+  entity_match: true
+  reason_codes:
+  - PRESSURE_RATING_CONFLICT
+  - CONNECTION_TYPE_CONFLICT
+entity_specific:
+  fire_damper_fusible:
+    extract_attr: fire_rating
+    on_conflict: PERFORMANCE_REQUIREMENT_CONFLICT
+    on_missing: MISSING_CRITICAL_ATTRIBUTE
+    note: '防火時效不同 → 排除衝突；格式: 防火N小時'
+  air_handling_unit:
+    perf_extractor: numeric_perf
+    perf_keys:
+    - airflow_cmh
+    - airflow_ls
+    - static_pa
+    - capacity_kw
+    on_numeric_conflict: PERFORMANCE_REQUIREMENT_CONFLICT
+    on_spec_textual_diff: UNMODELED_SPEC_DIFFERENCE
+    note: 性能數值不同 → 排除衝突；無法抽出數值但規格字串不同（去除首尾空白後）→ 不確定排除
+  ion_electrode_grounding:
+    extract_attr: usage_system
+    on_conflict: PERFORMANCE_REQUIREMENT_CONFLICT
+    on_missing: MISSING_CRITICAL_ATTRIBUTE
+    note: usage_system 決定驗收電阻值，是硬性分界

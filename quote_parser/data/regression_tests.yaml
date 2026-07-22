@@ -1,0 +1,159 @@
+# Phase 3/4+ Regression Tests — 不可刪除
+# 每個測試同時驗證 expected_status 與 expected_reason_codes
+# Runner 從 YAML 讀取所有欄位，不得硬編碼測試資料
+
+tests:
+- id: ion_electrode_usage_system_hard_split
+  entity_id: ion_electrode_grounding
+  q_spec: 5cmφ*300cm 電力接地系統 R≤10Ω 具NEGRP測試UL認證
+  q_unit: 支
+  q_system: 避雷接地設備
+  c_spec: 5cmφ*1200cm 製程設備接地系統 R≤1Ω 以4支3M離子電極棒 銅套管連接
+  c_unit: 支
+  c_system: 避雷接地設備
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - PERFORMANCE_REQUIREMENT_CONFLICT
+  note: 電力R≤10Ω vs 製程R≤1Ω 驗收標準不同
+- id: foot_valve_policy_manual_review
+  entity_id: pull_handle_foot_valve
+  q_spec: SUS材 法蘭式 4"
+  q_unit: 只
+  q_system: 泡沫設備工程
+  c_spec: SUS材 法蘭式 6"
+  c_unit: 只
+  c_system: 消防搶救之必要設備
+  expected_status: excluded_uncertain
+  expected_reason_codes:
+  - POLICY_MANUAL_REVIEW_BY_DEFAULT
+  note: 政策要求一律排除不確定
+- id: sgp_cross_system_not_split
+  entity_id: sgp_pipe
+  q_spec: CNS6445 4"
+  q_unit: M
+  q_system: 泡沫設備工程
+  c_spec: CNS6445 4"
+  c_unit: M
+  c_system: 消防搶救之必要設備
+  expected_status: direct_price_reference
+  expected_reason_codes: []
+  note: 同規格同單位跨系統子類不誤拆
+- id: insulation_unit_dimension_conflict
+  entity_id: pipe_insulation
+  q_spec: 2〞∮ X 40 mm t
+  q_unit: M
+  q_system: 保溫管
+  c_spec: 25 mm t X 1.5 m X 8 m
+  c_unit: 平方公尺
+  c_system: 保溫管
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - UNIT_DIMENSION_CONFLICT
+  note: M vs 平方公尺 計價維度不同
+- id: flexible_joint_material_conflict
+  entity_id: stainless_flexible_joint
+  q_spec: SF-500 F-SUS304 JIS10K 4" 150mmL (給水系統)
+  q_unit: 只
+  q_system: 防震軟管
+  c_spec: SF-500 F-FCD40 JIS10K 4" 150mmL (空調)
+  c_unit: 只
+  c_system: 防震軟管
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - MATERIAL_CONFLICT
+  note: SUS304 vs FCD40 材質不同
+- id: led_unmodeled_spec_difference
+  entity_id: led_downlight
+  q_spec: L2 15W/5700K FCR/E/15W/13857/U/150/ESM 節標
+  q_unit: 組
+  q_system: 照明設備工程
+  c_spec: L2 15W/5700K DN151B LED15 840 PSU TW
+  c_unit: 組
+  c_system: 照明設備工程
+  expected_status: excluded_uncertain
+  expected_reason_codes:
+  - UNMODELED_SPEC_DIFFERENCE
+  note: 同瓦數色溫但型號不同，未建模差異保守排除
+- id: ahu_whitespace_only_not_conflict
+  entity_id: air_handling_unit
+  q_spec: AH-B1F-01 風量2800L/s 馬力2.49*1KW 靜壓200Pa 能量62.1KW
+  q_unit: 台
+  q_system: 空調箱設備工程
+  c_spec: 'AH-B1F-01 風量2800L/s 馬力2.49*1KW 靜壓200Pa 能量62.1KW '
+  c_unit: 台
+  c_system: 空調箱設備工程
+  expected_status: direct_price_reference
+  expected_reason_codes: []
+  note: 僅尾端空白差異，不得判 excluded_conflict
+- id: ahu_explicit_airflow_conflict
+  entity_id: air_handling_unit
+  q_spec: AH-1F-01 風量2950L/s 馬力3.85*1KW 靜壓400Pa 能量125.9KW
+  q_unit: 台
+  q_system: 空調箱設備工程
+  c_spec: AH-4F-01 風量5530L/s 馬力5.55*2KW 靜壓300Pa 能量72.6KW
+  c_unit: 台
+  c_system: 空調箱設備工程
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - PERFORMANCE_REQUIREMENT_CONFLICT
+  note: 風量明確不同 2950 vs 5530 L/s
+- id: pipe_half_three_quarter_inch_series
+  entity_id: pipe_insulation
+  q_spec: 1/2〞∮ X 25 mm t
+  q_unit: M
+  q_system: 保溫管
+  c_spec: 3/4〞∮ X 25 mm t
+  c_unit: M
+  c_system: 保溫管
+  expected_status: series_reference_only
+  expected_reason_codes:
+  - SERIES_SIZE_DIFFERENCE
+  note: 1/2" vs 3/4" 口徑級距，同系列可看級距
+- id: pipe_same_half_inch_direct
+  entity_id: pipe_insulation
+  q_spec: 1/2〞∮ X 25 mm t
+  q_unit: M
+  q_system: 保溫管
+  c_spec: 1/2〞∮ X 25 mm t
+  c_unit: M
+  c_system: 保溫管
+  expected_status: direct_price_reference
+  expected_reason_codes: []
+  note: 完全相同規格可直接比價
+- id: sgp_material_and_pressure_conflict
+  entity_id: stainless_flexible_joint
+  q_spec: SF-500 F-SUS304 JIS10K 4" 150mmL (給水系統)
+  q_unit: 只
+  q_system: 防震軟管
+  c_spec: SF-500H F-FCD40 JIS20K 4" 150mmL (消防)
+  c_unit: 只
+  c_system: 防震軟管
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - MATERIAL_CONFLICT
+  - PRESSURE_RATING_CONFLICT
+  note: JIS10K vs JIS20K 壓力等級衝突（含材質衝突）
+- id: icv_material_and_connection_conflict
+  entity_id: icv_balancing_valve
+  q_spec: 20A(3/4") 青銅 牙口接續
+  q_unit: 只
+  q_system: 平衡閥/閘閥/釋氣閥
+  c_spec: 65A(2-1/2") 球狀石墨鑄鐵 PN16法蘭接續
+  c_unit: 只
+  c_system: 平衡閥/閘閥/釋氣閥
+  expected_status: excluded_conflict
+  expected_reason_codes:
+  - CONNECTION_TYPE_CONFLICT
+  note: 牙口 vs 法蘭，同時材質從青銅變鑄鐵
+- id: icv_series_same_material
+  entity_id: icv_balancing_valve
+  q_spec: 20A(3/4") 青銅 牙口接續
+  q_unit: 只
+  q_system: 平衡閥/閘閥/釋氣閥
+  c_spec: 25A(1") 青銅 內牙接續
+  c_unit: 只
+  c_system: 平衡閥/閘閥/釋氣閥
+  expected_status: series_reference_only
+  expected_reason_codes:
+  - SERIES_SIZE_DIFFERENCE
+  note: 青銅牙口系列 20A vs 25A，尺寸級距
